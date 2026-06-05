@@ -1,0 +1,252 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>Jana Online Service - Image Compressor</title>  <style>  
+*{  
+margin:0;  
+padding:0;  
+box-sizing:border-box;  
+font-family:'Segoe UI',sans-serif;  
+}  
+  
+body{  
+background:linear-gradient(135deg,#0f172a,#1e293b,#2563eb);  
+min-height:100vh;  
+padding:20px;  
+display:flex;  
+justify-content:center;  
+align-items:center;  
+}  
+  
+.container{  
+width:100%;  
+max-width:700px;  
+background:rgba(255,255,255,.1);  
+backdrop-filter:blur(15px);  
+border-radius:25px;  
+padding:25px;  
+color:#fff;  
+box-shadow:0 8px 30px rgba(0,0,0,.3);  
+}  
+  
+h1{  
+text-align:center;  
+margin-bottom:10px;  
+font-size:32px;  
+}  
+  
+.sub{  
+text-align:center;  
+opacity:.8;  
+margin-bottom:25px;  
+}  
+  
+.upload-box{  
+border:2px dashed rgba(255,255,255,.5);  
+padding:30px;  
+text-align:center;  
+border-radius:20px;  
+cursor:pointer;  
+transition:.3s;  
+}  
+  
+.upload-box:hover{  
+background:rgba(255,255,255,.08);  
+}  
+  
+input[type=file]{  
+display:none;  
+}  
+  
+.preview{  
+margin-top:20px;  
+text-align:center;  
+display:none;  
+}  
+  
+.preview img{  
+max-width:100%;  
+max-height:300px;  
+border-radius:15px;  
+}  
+  
+.controls{  
+margin-top:20px;  
+display:none;  
+}  
+  
+label{  
+display:block;  
+margin-bottom:8px;  
+}  
+  
+input[type=range]{  
+width:100%;  
+}  
+  
+.info{  
+margin-top:15px;  
+line-height:1.8;  
+}  
+  
+button{  
+width:100%;  
+padding:14px;  
+margin-top:20px;  
+border:none;  
+border-radius:15px;  
+background:#22c55e;  
+color:white;  
+font-size:17px;  
+font-weight:bold;  
+cursor:pointer;  
+}  
+  
+button:hover{  
+opacity:.9;  
+}  
+  
+.download{  
+display:none;  
+text-align:center;  
+margin-top:15px;  
+}  
+  
+.download a{  
+background:#2563eb;  
+color:#fff;  
+padding:12px 20px;  
+border-radius:10px;  
+text-decoration:none;  
+display:inline-block;  
+}  
+  
+@media(max-width:600px){  
+h1{  
+font-size:24px;  
+}  
+}  
+</style>  </head>  
+<body>  <div class="container">  <h1>Jana Online Service</h1>  
+<div class="sub">Advanced Image Compressor</div>  <label class="upload-box" for="imageInput">  
+📷 Click Here To Upload Image  
+</label>  <input type="file" id="imageInput" accept="image/*">  <div class="preview" id="preview">  
+<img id="previewImg">  
+</div>  <div class="controls" id="controls">  <label>  
+Compression Quality:  
+<span id="qualityValue">70</span>%  
+</label><label style="margin-top:15px;">
+Target Size (KB)
+</label>
+
+<input
+type="number"
+id="targetKB"
+placeholder="Example: 100"
+style="
+width:100%;
+padding:12px;
+border:none;
+border-radius:12px;
+margin-bottom:15px;
+"><input type="range" min="10" max="100" value="70" id="quality">  <div class="info">  
+<div>Original Size: <span id="originalSize">0</span> KB</div>  
+<div>Compressed Size: <span id="compressedSize">0</span> KB</div>  
+</div>  <button onclick="compressImage()">  
+Compress Image  
+</button>  </div>  <div class="download" id="downloadBox">  
+<a id="downloadBtn" download="compressed-image.jpg">  
+⬇ Download Compressed Image  
+</a>  
+</div>  </div>  <script>  
+  
+let uploadedImage;  
+let originalFile;  
+  
+const imageInput=document.getElementById('imageInput');  
+const preview=document.getElementById('preview');  
+const previewImg=document.getElementById('previewImg');  
+  
+imageInput.addEventListener('change',function(e){  
+  
+const file=e.target.files[0];  
+  
+if(!file) return;  
+  
+originalFile=file;  
+  
+document.getElementById('originalSize').textContent=  
+(file.size/1024).toFixed(2);  
+  
+const reader=new FileReader();  
+  
+reader.onload=function(event){  
+  
+uploadedImage=new Image();  
+  
+uploadedImage.onload=function(){  
+  
+previewImg.src=event.target.result;  
+  
+preview.style.display='block';  
+document.getElementById('controls').style.display='block';  
+  
+}  
+  
+uploadedImage.src=event.target.result;  
+  
+}  
+  
+reader.readAsDataURL(file);  
+  
+});  
+  
+document.getElementById('quality').addEventListener('input',function(){  
+  
+document.getElementById('qualityValue').textContent=this.value;  
+  
+});  
+  
+function compressImage(){  
+  
+if(!uploadedImage) return;  
+  
+const quality=  
+document.getElementById('quality').value/100;  
+  
+const canvas=document.createElement('canvas');  
+const ctx=canvas.getContext('2d');  
+  
+canvas.width=uploadedImage.width;  
+canvas.height=uploadedImage.height;  
+  
+ctx.drawImage(  
+uploadedImage,  
+0,  
+0,  
+canvas.width,  
+canvas.height  
+);  
+  
+canvas.toBlob(function(blob){  
+  
+const url=URL.createObjectURL(blob);  
+  
+document.getElementById('compressedSize')  
+.textContent=(blob.size/1024).toFixed(2);  
+  
+const downloadBtn=  
+document.getElementById('downloadBtn');  
+  
+downloadBtn.href=url;  
+  
+document.getElementById('downloadBox')  
+.style.display='block';  
+  
+},'image/jpeg',quality);  
+  
+}  
+  
+</script>  </body>  
+</html>
